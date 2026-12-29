@@ -1,0 +1,42 @@
+{
+  "name": "crawlora/whatnot",
+  "description": "PHP client for Crawlora's hosted Whatnot API. Access marketplace categories, live show discovery and details, and public seller profiles.",
+  "keywords": [
+    "crawlora",
+    "api-client",
+    "sdk",
+    "web-scraping",
+    "scraping-api",
+    "whatnot",
+    "whatnot-api",
+    "whatnot-scraper",
+    "whatnot-data",
+    "whatnot-marketplace-categories",
+    "whatnot-public-seller-profiles"
+  ],
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.1",
+    "ext-curl": "*",
+    "ext-json": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "Crawlora\\Whatnot\\": "src/Crawlora/Whatnot/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Crawlora\\Whatnot\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "test": "php tests/client_test.php"
+  },
+  "homepage": "https://crawlora.net/?utm_source=packagist&utm_medium=referral&utm_campaign=platform-clients&utm_content=whatnot-php-homepage",
+  "support": {
+    "source": "https://github.com/Crawlora-org/crawlora-whatnot",
+    "docs": "https://github.com/Crawlora-org/crawlora-whatnot/blob/main/php/README.md"
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "platform": "whatnot",
+  "operationCount": 4,
+  "operationIds": [
+    "whatnot-browse",
+    "whatnot-categories",
+    "whatnot-live",
+    "whatnot-seller"
+  ],
+  "methods": {
+    "browse": "whatnot-browse",
+    "categories": "whatnot-categories",
+    "live": "whatnot-live",
+    "seller": "whatnot-seller"
+  },
+  "operations": {
+    "whatnot-browse": {
+      "id": "whatnot-browse",
+      "method": "GET",
+      "path": "/whatnot/browse",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "category",
+          "in": "query",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "country",
+          "in": "query",
+          "type": "string",
+          "enum": [
+            "US",
+            "GB",
+            "CA",
+            "AU",
+            "DE",
+            "FR",
+            "NL",
+            "AT",
+            "JP",
+            "BE"
+          ]
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "type": "string"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Whatnot category slug. See GET /whatnot/categories for the full list.",
+          "in": "query",
+          "name": "category",
+          "required": true,
+          "type": "string",
+          "x-example": "trading_card_games"
+        },
+        {
+          "description": "Only shows shipped from this country",
+          "enum": [
+            "US",
+            "GB",
+            "CA",
+            "AU",
+            "DE",
+            "FR",
+            "NL",
+            "AT",
+            "JP",
+            "BE"
+          ],
+          "in": "query",
+          "name": "country",
+          "type": "string",
+          "x-example": "GB"
+        },
+        {
+          "default": 24,
+          "description": "Shows per page, 1 to 50",
+          "in": "query",
+          "maximum": 50,
+          "minimum": 1,
+          "name": "limit",
+          "type": "integer"
+        },
+        {
+          "description": "next_cursor from the previous page, with the same category and country",
+          "in": "query",
+          "name": "cursor",
+          "type": "string"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "whatnot-categories": {
+      "id": "whatnot-categories",
+      "method": "GET",
+      "path": "/whatnot/categories",
+      "pathParams": [],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "whatnot-live": {
+      "id": "whatnot-live",
+      "method": "GET",
+      "path": "/whatnot/live/{id}",
+      "pathParams": [
+        "id"
+      ],
+      "queryParams": [
+        {
+          "name": "cursor",
+          "in": "query",
+          "type": "string"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Whatnot live show id, e.g. from a browse result's id field",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "x-example": "6ddb7fd2-43bb-44e0-8ee8-6656e82fa26a"
+        },
+        {
+          "description": "next_cursor from the previous page of this show's products",
+          "in": "query",
+          "name": "cursor",
+          "type": "string"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "whatnot-seller": {
+      "id": "whatnot-seller",
+      "method": "GET",
+      "path": "/whatnot/seller/{username}",
+      "pathParams": [
+        "username"
+      ],
+      "queryParams": [
+        {
+          "name": "cursor",
+          "in": "query",
+          "type": "string"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Whatnot seller username",
+          "in": "path",
+          "name": "username",
+          "required": true,
+          "type": "string",
+          "x-example": "fluffcardhouse"
+        },
+        {
+          "description": "Opaque cursor from a prior response's next_cursor",
+          "in": "query",
+          "name": "cursor",
+          "type": "string"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    }
+  }
+}

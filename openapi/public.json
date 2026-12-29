@@ -1,0 +1,815 @@
+{
+  "basePath": "/api/v1",
+  "definitions": {
+    "app.Response": {
+      "description": "The Response struct is used for wrapping the API response with a code, message, and data.",
+      "properties": {
+        "code": {
+          "description": "Code is the HTTP status code or a custom code used to indicate the result of the request\n@example 200",
+          "type": "integer"
+        },
+        "data": {
+          "description": "Data is the response data (can be any object or null)\n@example {\"id\": 1, \"name\": \"John Doe\"}"
+        },
+        "error_code": {
+          "description": "ErrorCode is a stable text code for the failure. Only errors have it.",
+          "type": "string"
+        },
+        "msg": {
+          "description": "Msg is the message that describes the result of the request\n@example \"Request successful\""
+        },
+        "retryable": {
+          "description": "Retryable tells whether the same request may succeed later without a change. Only errors have it.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "whatnot.BreakSpot": {
+      "properties": {
+        "currency": {
+          "example": "GBP",
+          "type": "string"
+        },
+        "id": {
+          "example": "269955271",
+          "type": "string"
+        },
+        "listing_id": {
+          "type": "string"
+        },
+        "listing_status": {
+          "description": "ListingStatus is the spot's finer sale state: created (queued), running (its\nauction is on now), active (buy now), reserved or processing_sale (sold).",
+          "example": "active",
+          "type": "string"
+        },
+        "price_cents": {
+          "description": "PriceCents is the asking price, or the starting price of an auction. Whatnot\nremoves it once the spot sells, so it is absent on sold spots.",
+          "example": 4000,
+          "type": "integer"
+        },
+        "status": {
+          "description": "Status is ACTIVE while the spot can be bought and SOLD after that.",
+          "enum": [
+            "ACTIVE",
+            "SOLD"
+          ],
+          "example": "ACTIVE",
+          "type": "string"
+        },
+        "title": {
+          "example": "Amad (Manchester United)",
+          "type": "string"
+        },
+        "transaction_type": {
+          "enum": [
+            "AUCTION",
+            "BUY_IT_NOW"
+          ],
+          "example": "BUY_IT_NOW",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "whatnot.BrowseResponse": {
+      "properties": {
+        "category": {
+          "type": "string"
+        },
+        "country": {
+          "example": "GB",
+          "type": "string"
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "next_cursor": {
+          "description": "NextCursor goes back as cursor. Pages can repeat a show when the live list\nchanges between calls, so match shows by id.",
+          "type": "string"
+        },
+        "shows": {
+          "items": {
+            "$ref": "#/definitions/whatnot.LiveShow"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "whatnot.CategoriesResponse": {
+      "properties": {
+        "categories": {
+          "items": {
+            "$ref": "#/definitions/whatnot.Category"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "whatnot.Category": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "slug": {
+          "description": "e.g. \"trading_card_games\"",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "whatnot.LiveBreak": {
+      "properties": {
+        "currency": {
+          "example": "GBP",
+          "type": "string"
+        },
+        "format": {
+          "description": "Format is how spots are given out: PICK_YOUR (the buyer chooses), RANDOM or\nMYSTERY.",
+          "example": "PICK_YOUR",
+          "type": "string"
+        },
+        "id": {
+          "example": "7379693",
+          "type": "string"
+        },
+        "listing_id": {
+          "type": "string"
+        },
+        "price_cents": {
+          "example": 100,
+          "type": "integer"
+        },
+        "sold_spots": {
+          "example": 25,
+          "type": "integer"
+        },
+        "spot_type": {
+          "example": "CUSTOM",
+          "type": "string"
+        },
+        "spots": {
+          "description": "Spots can hold fewer entries than TotalSpots: a RANDOM or MYSTERY break lists\na spot only once it is on sale.",
+          "items": {
+            "$ref": "#/definitions/whatnot.BreakSpot"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "Status is filling while spots are on sale and breaking once the break starts.",
+          "example": "filling",
+          "type": "string"
+        },
+        "title": {
+          "example": "20 BOX FULL CASE TOPPS MAN UTD TEAM SETS 26/27!!",
+          "type": "string"
+        },
+        "total_spots": {
+          "example": 49,
+          "type": "integer"
+        },
+        "transaction_type": {
+          "example": "AUCTION",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "whatnot.LiveProduct": {
+      "properties": {
+        "currency": {
+          "type": "string"
+        },
+        "current_bid_cents": {
+          "type": "integer"
+        },
+        "current_bid_count": {
+          "type": "integer"
+        },
+        "description": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "price_cents": {
+          "type": "integer"
+        },
+        "quantity": {
+          "type": "integer"
+        },
+        "seller": {
+          "$ref": "#/definitions/whatnot.LiveSeller"
+        },
+        "status": {
+          "description": "Status is the listing's own lifecycle state: active, created, or\nrunning. A terminal \"sold\"/\"sold out\"-style value almost certainly\nalso exists but was not observed in live testing.",
+          "enum": [
+            "active",
+            "created",
+            "running"
+          ],
+          "example": "running",
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "transaction_type": {
+          "description": "TransactionType distinguishes how a listing is sold: AUCTION,\nGIVEAWAY, or BUY_IT_NOW.",
+          "enum": [
+            "AUCTION",
+            "GIVEAWAY",
+            "BUY_IT_NOW"
+          ],
+          "example": "AUCTION",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "whatnot.LiveResponse": {
+      "properties": {
+        "breaks": {
+          "items": {
+            "$ref": "#/definitions/whatnot.LiveBreak"
+          },
+          "type": "array"
+        },
+        "breaks_total": {
+          "description": "BreaksTotal is how many breaks the show has. Whatnot returns at most 10 of\nthem, so it can be larger than the breaks list.",
+          "type": "integer"
+        },
+        "country": {
+          "example": "GB",
+          "type": "string"
+        },
+        "currency": {
+          "example": "GBP",
+          "type": "string"
+        },
+        "has_more": {
+          "description": "HasMore and NextCursor page through products only.",
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "next_cursor": {
+          "type": "string"
+        },
+        "products": {
+          "items": {
+            "$ref": "#/definitions/whatnot.LiveProduct"
+          },
+          "type": "array"
+        },
+        "seller_username": {
+          "type": "string"
+        },
+        "start_time_ms": {
+          "type": "integer"
+        },
+        "status": {
+          "example": "PLAYING",
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "viewer_count": {
+          "example": 126,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "whatnot.LiveSeller": {
+      "properties": {
+        "rating": {
+          "type": "number"
+        },
+        "review_count": {
+          "type": "integer"
+        },
+        "username": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "whatnot.LiveShow": {
+      "properties": {
+        "categories": {
+          "example": [
+            "Soccer Cards"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "country": {
+          "description": "Country, Currency, ViewerCount and Categories are returned by browse only.",
+          "example": "GB",
+          "type": "string"
+        },
+        "currency": {
+          "example": "GBP",
+          "type": "string"
+        },
+        "extras": {
+          "description": "Extras carries every key of this show the typed fields do not model (the seller\nshow tiles select activeViewers, labels, categories, stream service, trailer\nURL, seller ids and badges, ...).",
+          "type": "object"
+        },
+        "id": {
+          "description": "pass as the :id path param to /whatnot/live/{id}",
+          "type": "string"
+        },
+        "seller_username": {
+          "type": "string"
+        },
+        "start_time_ms": {
+          "type": "integer"
+        },
+        "status": {
+          "description": "Status is the show's own lifecycle state: PLAYING (currently live) or\nCREATED (scheduled, not yet started). An ended-show state almost\ncertainly also exists but was not observed in live testing -- ended\nshows drop out of Whatnot's own Browse/category feeds essentially\nimmediately.",
+          "enum": [
+            "PLAYING",
+            "CREATED"
+          ],
+          "example": "PLAYING",
+          "type": "string"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "thumbnail_url": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "viewer_count": {
+          "example": 126,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "whatnot.SellerProfile": {
+      "properties": {
+        "average_ship_days": {
+          "type": "integer"
+        },
+        "bio": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "follower_count": {
+          "type": "integer"
+        },
+        "following_count": {
+          "type": "integer"
+        },
+        "is_live": {
+          "type": "boolean"
+        },
+        "is_premier_shop": {
+          "type": "boolean"
+        },
+        "is_verified_seller": {
+          "type": "boolean"
+        },
+        "rating": {
+          "type": "number"
+        },
+        "review_count": {
+          "type": "integer"
+        },
+        "sold_count": {
+          "type": "integer"
+        },
+        "username": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "whatnot.SellerResponse": {
+      "properties": {
+        "extras": {
+          "description": "Extras carries the seller shows payload keys this response does not model.",
+          "type": "object"
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "next_cursor": {
+          "type": "string"
+        },
+        "profile": {
+          "$ref": "#/definitions/whatnot.SellerProfile"
+        },
+        "shows": {
+          "items": {
+            "$ref": "#/definitions/whatnot.LiveShow"
+          },
+          "type": "array"
+        },
+        "total_count": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "whatnot.browseResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/whatnot.BrowseResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "whatnot.categoriesResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/whatnot.CategoriesResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "whatnot.liveResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/whatnot.LiveResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "whatnot.sellerResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/whatnot.SellerResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "host": "api.crawlora.net",
+  "info": {
+    "contact": {
+      "email": "support@crawlora.net",
+      "name": "API Support",
+      "url": "https://crawlora.net"
+    },
+    "description": "Crawlora is a hosted web-data and SERP API: call documented REST endpoints and get normalized JSON instead of HTML to parse — across search/SERP, maps and local, e-commerce, app stores, social, media and finance. One API key; Crawlora runs the proxy rotation, headless browsers and parsing behind the scenes. Billed pay-on-success: charged only on a successful 2xx response, 1-10 credits per call, with a free tier of 2,000 credits per month and no card. A hosted MCP server (mcp.crawlora.net/mcp) exposes the same catalog as agent tools. Search endpoints accept `q` as a universal alias for whichever search-term parameter they document (`query`, `term`, `keyword`, or Amazon's `k`), so one parameter name works across the whole catalog; an explicitly supplied documented name always wins.",
+    "license": {
+      "name": "Crawlora Terms of Service",
+      "url": "https://crawlora.net/terms"
+    },
+    "termsOfService": "https://crawlora.net/terms",
+    "title": "Crawlora API",
+    "version": "1.2",
+    "x-logo": {
+      "altText": "Crawlora",
+      "backgroundColor": "#FFFFFF",
+      "url": "https://raw.githubusercontent.com/Crawlora-org/crawlora-mcp/main/assets/logo-400x400.png"
+    }
+  },
+  "paths": {
+    "/whatnot/browse": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the live and upcoming shows listed under a Whatnot category, live shows first: seller, title, status, start time, viewers, country, currency, thumbnail and tags. Set `country` to list only shows shipped from one country, for example `GB`; without it most non-US shows are left out. Page on with `next_cursor`, passed back as `cursor`.",
+        "operationId": "whatnot-browse",
+        "parameters": [
+          {
+            "description": "Whatnot category slug. See GET /whatnot/categories for the full list.",
+            "in": "query",
+            "name": "category",
+            "required": true,
+            "type": "string",
+            "x-example": "trading_card_games"
+          },
+          {
+            "description": "Only shows shipped from this country",
+            "enum": [
+              "US",
+              "GB",
+              "CA",
+              "AU",
+              "DE",
+              "FR",
+              "NL",
+              "AT",
+              "JP",
+              "BE"
+            ],
+            "in": "query",
+            "name": "country",
+            "type": "string",
+            "x-example": "GB"
+          },
+          {
+            "default": 24,
+            "description": "Shows per page, 1 to 50",
+            "in": "query",
+            "maximum": 50,
+            "minimum": 1,
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "description": "next_cursor from the previous page, with the same category and country",
+            "in": "query",
+            "name": "cursor",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/whatnot.browseResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Browse Whatnot live shows by category",
+        "tags": [
+          "whatnot"
+        ]
+      }
+    },
+    "/whatnot/categories": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns Whatnot's full top-level category list (e.g. \"Trading Card Games\", \"Sneakers & Streetwear\"). Each entry's slug is usable directly with /whatnot/browse's category filter.",
+        "operationId": "whatnot-categories",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/whatnot.categoriesResponseDoc"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get Whatnot's category list",
+        "tags": [
+          "whatnot"
+        ]
+      }
+    },
+    "/whatnot/live/{id}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns a Whatnot live show's current shop feed: the show itself, its product, auction and giveaway listings, and its breaks with each spot's team or player name and whether it is sold. Prices are asking or starting prices: Whatnot does not show bids or final prices without an account.",
+        "operationId": "whatnot-live",
+        "parameters": [
+          {
+            "description": "Whatnot live show id, e.g. from a browse result's id field",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string",
+            "x-example": "6ddb7fd2-43bb-44e0-8ee8-6656e82fa26a"
+          },
+          {
+            "description": "next_cursor from the previous page of this show's products",
+            "in": "query",
+            "name": "cursor",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/whatnot.liveResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a Whatnot live show's current shop feed",
+        "tags": [
+          "whatnot"
+        ]
+      }
+    },
+    "/whatnot/seller/{username}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns public seller profile details and one page of the seller's livestreams. Use next_cursor as cursor to continue while has_more is true. The endpoint does not include shop products.",
+        "operationId": "whatnot-seller",
+        "parameters": [
+          {
+            "description": "Whatnot seller username",
+            "in": "path",
+            "name": "username",
+            "required": true,
+            "type": "string",
+            "x-example": "fluffcardhouse"
+          },
+          {
+            "description": "Opaque cursor from a prior response's next_cursor",
+            "in": "query",
+            "name": "cursor",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/whatnot.sellerResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a Whatnot seller profile and shows",
+        "tags": [
+          "whatnot"
+        ]
+      }
+    }
+  },
+  "schemes": [
+    "https"
+  ],
+  "securityDefinitions": {
+    "ApiKeyAuth": {
+      "in": "header",
+      "name": "x-api-key",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "tags": [
+    {
+      "name": "whatnot"
+    }
+  ]
+}
